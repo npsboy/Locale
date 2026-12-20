@@ -23,6 +23,9 @@ Place names in the headline are extracted with basic NLP (`compromise`, to filte
 ### Which place gets picked
 Picking a random *story* favoured whichever cities file the most headlines (Mumbai, Pune and Bengaluru each have 20-40 a day against 1-3 for most towns). `lib/placeSelect.js` picks the *place* first, uniformly: a place shown in the last 7 days goes to the back of the order, and places in a state shown in the last 3 days are made less likely. Only then is a story chosen from that place. The recent history comes from the dispatches already stored in Redis, and the same cooldown applies when the reserve is used as a fallback.
 
+### Major events
+A genuinely major incident (a terror attack, a train crash, a stampede) can take the day's slot even if its place was used recently, at most once in any 7 days (`lib/majorLane.js`). Severity cues in individual headlines trigger it (clustering headlines into events doesn't work: coverage of a big event is too varied); the place must recur in 3+ headlines from 2+ outlets and be found in a wider place index (`lib/gazetteerFull.js`, which includes small towns and districts); then the decision model must confirm it is a new, clearly major incident (`lib/majorDecision.js`). The model's criteria carry worked examples that define "major" (roughly: any terror attack, or ~20+ dead) and can be edited there. It prefers missing a story to a false alarm, runs alongside the normal pipeline so it adds no time, and on any failure or timeout the normal pick is used. To switch it off, remove the `majorAllowed` argument in `lib/dispatchGen.js`.
+
 ### Where place data comes from
 `lib/gazetteer.js` builds its India place index from [GeoNames](https://www.geonames.org/)' public `cities15000` dataset (all populated places worldwide with 15,000+ residents) plus their admin-region code list. No coordinates or place names are hardcoded — it's rebuilt from that public dataset and cached.
 
