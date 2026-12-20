@@ -20,6 +20,9 @@ Every dispatch is a real news item, not authored content. A server job (`lib/new
 ### How the location is found and redacted
 Place names in the headline are extracted with basic NLP (`compromise`, to filter out person names) and matched against a gazetteer of Indian towns/cities. Once a place is matched, every occurrence of its name is blacked out (`██████`) from the excerpt before it's shown to players — so the redaction is mechanical, not hand-curated.
 
+### Which place gets picked
+Picking a random *story* favoured whichever cities file the most headlines (Mumbai, Pune and Bengaluru each have 20-40 a day against 1-3 for most towns). `lib/placeSelect.js` picks the *place* first, uniformly: a place shown in the last 7 days goes to the back of the order, and places in a state shown in the last 3 days are made less likely. Only then is a story chosen from that place. The recent history comes from the dispatches already stored in Redis, and the same cooldown applies when the reserve is used as a fallback.
+
 ### Where place data comes from
 `lib/gazetteer.js` builds its India place index from [GeoNames](https://www.geonames.org/)' public `cities15000` dataset (all populated places worldwide with 15,000+ residents) plus their admin-region code list. No coordinates or place names are hardcoded — it's rebuilt from that public dataset and cached.
 
